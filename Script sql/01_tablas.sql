@@ -38,3 +38,22 @@ CREATE TABLE Distrito(
     CONSTRAINT FK_Distrito_Canton FOREIGN KEY (id_canton) REFERENCES Canton(id_canton)
 );
 
+-- Hospedaje y sus datos de contacto
+CREATE TABLE Hospedaje (
+    cedula_juridica CHAR(12) NOT NULL,  -- formato: 3-123-123456
+    nombre NVARCHAR(100) NOT NULL,
+    tipo NVARCHAR(20) NOT NULL,
+    id_distrito INT NOT NULL,
+    barrio NVARCHAR(80) NOT NULL,
+    senas NVARCHAR(300) NOT NULL,
+    latitud DECIMAL(9,6) NOT NULL,
+    longitud DECIMAL(9,6) NOT NULL,
+    correo VARCHAR(120) NOT NULL,
+    CONSTRAINT PK_Hospedaje PRIMARY KEY (cedula_juridica),
+    CONSTRAINT FK_Hospedaje_Distrito FOREIGN KEY (id_distrito) REFERENCES Distrito (id_distrito),
+    CONSTRAINT CK_Hospedaje_cedula CHECK (cedula_juridica LIKE '[0-9]-[0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]'),
+    CONSTRAINT CK_Hospedaje_tipo CHECK (tipo IN (N'Hotel', N'Hostal', N'Casa', N'Departamento', N'Cuarto compartido', N'Cabaña')),
+    CONSTRAINT CK_Hospedaje_latitud CHECK (latitud BETWEEN -90 AND 90),
+    CONSTRAINT CK_Hospedaje_longitud CHECK (longitud BETWEEN -180 AND 180),
+    CONSTRAINT CK_Hospedaje_correo CHECK (correo LIKE '%_@__%.__%')
+);
