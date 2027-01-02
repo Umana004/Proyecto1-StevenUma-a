@@ -95,3 +95,46 @@ CREATE TABLE ServicioHospedaje (
     CONSTRAINT PK_ServicioHospedaje PRIMARY KEY (cedula_juridica, servicio),
     CONSTRAINT FK_ServicioHospedaje_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica) ON DELETE CASCADE
 );
+
+-- Habitaciones
+CREATE TABLE TipoHabitacion (
+    id_tipo         INT IDENTITY(1,1) NOT NULL,
+    cedula_juridica CHAR(12)          NOT NULL,
+    nombre          NVARCHAR(60)      NOT NULL,
+    descripcion     NVARCHAR(400)     NOT NULL,
+    tipo_cama       VARCHAR(10)       NOT NULL,
+    precio          DECIMAL(10,2)     NOT NULL,   -- precio por noche, en colones
+    CONSTRAINT PK_TipoHabitacion PRIMARY KEY (id_tipo),
+    CONSTRAINT UQ_TipoHabitacion_nombre UNIQUE (cedula_juridica, nombre),
+    -- Esta UNIQUE existe para que Habitacion pueda apuntar a (tipo, hospedaje)
+    CONSTRAINT UQ_TipoHabitacion_hospedaje UNIQUE (id_tipo, cedula_juridica),
+    CONSTRAINT FK_TipoHabitacion_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica),
+    CONSTRAINT CK_TipoHabitacion_cama CHECK (tipo_cama IN ('Individual', 'Queen', 'King')),
+    CONSTRAINT CK_TipoHabitacion_precio CHECK (precio > 0)
+);
+
+CREATE TABLE FotoTipoHabitacion (
+    id_tipo INT          NOT NULL,
+    enlace  VARCHAR(300) NOT NULL,   -- se guarda la ruta, no la imagen
+    CONSTRAINT PK_FotoTipoHabitacion PRIMARY KEY (id_tipo, enlace),
+    CONSTRAINT FK_Foto_TipoHabitacion FOREIGN KEY (id_tipo) REFERENCES TipoHabitacion (id_tipo) ON DELETE CASCADE
+);
+
+CREATE TABLE ComodidadTipoHabitacion (
+    id_tipo   INT          NOT NULL,
+    comodidad NVARCHAR(60) NOT NULL,
+    CONSTRAINT PK_ComodidadTipoHabitacion PRIMARY KEY (id_tipo, comodidad),
+    CONSTRAINT FK_Comodidad_TipoHabitacion FOREIGN KEY (id_tipo) REFERENCES TipoHabitacion (id_tipo) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Habitacion (
+    cedula_juridica CHAR(12)    NOT NULL,
+    numero          VARCHAR(10) NOT NULL,
+    id_tipo         INT         NOT NULL,
+    estado          VARCHAR(10) NOT NULL CONSTRAINT DF_Habitacion_estado DEFAULT 'Activo',
+    CONSTRAINT PK_Habitacion PRIMARY KEY (cedula_juridica, numero),
+    CONSTRAINT FK_Habitacion_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica),
+    CONSTRAINT FK_Habitacion_TipoHabitacion FOREIGN KEY (id_tipo, cedula_juridica) REFERENCES TipoHabitacion (id_tipo, cedula_juridica),
+    CONSTRAINT CK_Habitacion_estado CHECK (estado IN ('Activo', 'Inactivo'))
+);
