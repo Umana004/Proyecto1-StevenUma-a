@@ -57,3 +57,41 @@ CREATE TABLE Hospedaje (
     CONSTRAINT CK_Hospedaje_longitud CHECK (longitud BETWEEN -180 AND 180),
     CONSTRAINT CK_Hospedaje_correo CHECK (correo LIKE '%_@__%.__%')
 );
+
+
+-- "orden" solo acepta 1 o 2: así nadie registra más de dos teléfonos
+CREATE TABLE TelefonoHospedaje (
+    cedula_juridica CHAR(12)    NOT NULL,
+    orden           TINYINT     NOT NULL,
+    codigo_pais     VARCHAR(5)  NOT NULL CONSTRAINT DF_TelHospedaje_codigo DEFAULT '+506',
+    numero          VARCHAR(15) NOT NULL,
+    CONSTRAINT PK_TelefonoHospedaje PRIMARY KEY (cedula_juridica, orden),
+    CONSTRAINT UQ_TelHospedaje_numero UNIQUE (cedula_juridica, codigo_pais, numero),
+    CONSTRAINT FK_TelHospedaje_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica) ON DELETE CASCADE,
+    CONSTRAINT CK_TelHospedaje_orden CHECK (orden IN (1, 2)),
+    CONSTRAINT CK_TelHospedaje_codigo CHECK (codigo_pais LIKE '+[0-9]%'),
+    CONSTRAINT CK_TelHospedaje_numero CHECK (numero NOT LIKE '%[^0-9]%' AND LEN(numero) >= 4)
+);
+
+CREATE TABLE RedSocialHospedaje (
+    cedula_juridica CHAR(12)     NOT NULL,
+    red             VARCHAR(20)  NOT NULL,
+    enlace          VARCHAR(300) NOT NULL,
+    CONSTRAINT PK_RedSocialHospedaje PRIMARY KEY (cedula_juridica, red),
+    CONSTRAINT FK_RedSocial_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica) ON DELETE CASCADE,
+    CONSTRAINT CK_RedSocial_red CHECK (red IN ('Facebook', 'Instagram', 'YouTube', 'TikTok', 'Airbnb', 'Threads', 'X'))
+);
+
+CREATE TABLE SitioWebHospedaje (
+    cedula_juridica CHAR(12)     NOT NULL,
+    enlace          VARCHAR(300) NOT NULL,
+    CONSTRAINT PK_SitioWebHospedaje PRIMARY KEY (cedula_juridica, enlace),
+    CONSTRAINT FK_SitioWeb_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica) ON DELETE CASCADE
+);
+
+CREATE TABLE ServicioHospedaje (
+    cedula_juridica CHAR(12)     NOT NULL,
+    servicio        NVARCHAR(60) NOT NULL,
+    CONSTRAINT PK_ServicioHospedaje PRIMARY KEY (cedula_juridica, servicio),
+    CONSTRAINT FK_ServicioHospedaje_Hospedaje FOREIGN KEY (cedula_juridica) REFERENCES Hospedaje (cedula_juridica) ON DELETE CASCADE
+);
